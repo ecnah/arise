@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import html
+import os
 import re
 import subprocess
 import sys
@@ -13,7 +14,11 @@ import httpx
 from backend.config import BACKEND_DIR
 
 
-WORKSPACE_DIR = (BACKEND_DIR / "data" / "workspace").resolve()
+WORKSPACE_DIR = (
+    Path("/tmp/arise_data/workspace").resolve()
+    if os.environ.get("VERCEL")
+    else (BACKEND_DIR / "data" / "workspace").resolve()
+)
 WORKSPACE_DIR.mkdir(parents=True, exist_ok=True)
 
 ALLOWED_SANDBOX_IMPORTS = {

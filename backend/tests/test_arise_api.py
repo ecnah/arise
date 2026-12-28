@@ -175,3 +175,13 @@ def test_websocket_roundtrip(client: TestClient):
         reply = ws.receive_json()
         assert reply["type"] == "chat_response"
         assert reply["payload"]["assistant_message"]["content"] == "At your service. What can I do for you?"
+
+
+def test_voice_transcribe_offline_fallback(client: TestClient):
+    fake_audio = b"RIFF" + b"\x00" * 400
+    r = client.post(
+        "/api/voice/transcribe",
+        files={"file": ("cmd.wav", io.BytesIO(fake_audio), "audio/wav")},
+    )
+    assert r.status_code == 503
+    assert r.json()["fallback"] == "browser_speech_recognition"

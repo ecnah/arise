@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -80,6 +81,10 @@ class Settings(BaseSettings):
 
     @property
     def resolved_sqlite_path(self) -> Path:
+        if os.environ.get("VERCEL"):
+            p = Path("/tmp/arise_data/arise.db")
+            p.parent.mkdir(parents=True, exist_ok=True)
+            return p
         p = Path(self.sqlite_path)
         if not p.is_absolute():
             p = ROOT_DIR / p
@@ -88,6 +93,10 @@ class Settings(BaseSettings):
 
     @property
     def resolved_reports_dir(self) -> Path:
+        if os.environ.get("VERCEL"):
+            p = Path("/tmp/arise_data/reports")
+            p.mkdir(parents=True, exist_ok=True)
+            return p
         p = Path(self.reports_dir)
         if not p.is_absolute():
             p = ROOT_DIR / p
